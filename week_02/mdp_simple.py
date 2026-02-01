@@ -17,5 +17,5 @@ random_demand = np.random.poisson(15)  # Simulate customer demand
 print(f"\n✓ Random number generation works!")
 print(f"  Simulated customer demand: {random_demand} customers")
 
-print("\n🎉 Everything is set up correctly!")
+print("\n Everything is set up correctly!")
 print("Ready to build your MDP!\n")
