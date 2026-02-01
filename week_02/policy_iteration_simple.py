@@ -92,12 +92,12 @@ class SimplePolicyIteration:
             
             # If values barely changed, we've converged!
             if max_change < 1.0:
-                print(f"\n✓ Converged in {iteration + 1} iterations!")
+                print(f"\n Converged in {iteration + 1} iterations!")
                 break
         
         # Show average value
         avg_value = np.mean(list(self.V.values()))
-        print(f"✓ Average state value: ${avg_value:.2f}")
+        print(f" Average state value: ${avg_value:.2f}")
         print("─"*60)
     
     def _compute_expected_value(self, state, action, num_samples=20):
@@ -190,7 +190,7 @@ class SimplePolicyIteration:
                 policy_changed = True
                 changes += 1
         
-        print(f"✓ Changed {changes} states")
+        print(f" Changed {changes} states")
         print("─"*60)
         
         return policy_changed
@@ -220,7 +220,7 @@ class SimplePolicyIteration:
             # If policy didn't change, we're done!
             if not policy_changed:
                 print("\n" + "="*60)
-                print("🎉 OPTIMAL POLICY FOUND!")
+                print(" OPTIMAL POLICY FOUND!")
                 print("="*60)
                 break
         
