@@ -39,7 +39,7 @@ class MultiEchelonPolicyIteration:
         self._initialize_policy()
         
         print("\n" + "="*70)
-        print("✅ POLICY ITERATION INITIALIZED!")
+        print(" POLICY ITERATION INITIALIZED!")
         print("="*70 + "\n")
     
     def _initialize_policy(self):
@@ -269,7 +269,7 @@ class MultiEchelonPolicyIteration:
                 'time': iter_time
             })
             
-            print(f"\n📊 Iteration {iteration + 1} Summary:")
+            print(f"\n Iteration {iteration + 1} Summary:")
             print(f"   Average value: ${avg_value:.2f}")
             print(f"   Time: {iter_time:.1f}s")
             print(f"   Total policy states: {len(self.policy)}")
@@ -283,7 +283,7 @@ class MultiEchelonPolicyIteration:
         total_time = time.time() - start_time
         
         print("\n" + "="*70)
-        print("🎉 POLICY ITERATION COMPLETE!")
+        print(" POLICY ITERATION COMPLETE!")
         print("="*70)
         print(f"\nTotal iterations: {self.iteration_count}")
         print(f"Total time: {total_time:.1f} seconds")
@@ -336,7 +336,7 @@ class MultiEchelonPolicyIteration:
         
         avg_reward = total_reward / num_periods
         
-        print(f"\n📊 Simulation Results:")
+        print(f"\n Simulation Results:")
         print(f"   Total reward: ${total_reward:.2f}")
         print(f"   Average per period: ${avg_reward:.2f}")
         print(f"   Min reward: ${min(rewards):.2f}")
@@ -363,7 +363,7 @@ if __name__ == "__main__":
     
     # Step 3: Run Policy Iteration
     print("\n🔧 Step 3: Running Policy Iteration...")
-    print("⏳ This will take 5-10 minutes...")
+    print(" This will take 5-10 minutes...")
     print("   (Finding optimal strategy for entire network)")
     
     optimal_policy = solver.run_policy_iteration(
