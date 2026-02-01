@@ -101,7 +101,7 @@ class MultiEchelonPolicyIteration:
         
         # Sample important states
         sampled_states = self._sample_important_states(sample_size)
-        print(f"\n✓ Sampled {len(sampled_states)} important states")
+        print(f"\n Sampled {len(sampled_states)} important states")
         
         for iteration in range(num_iterations):
             max_change = 0
@@ -227,7 +227,7 @@ class MultiEchelonPolicyIteration:
                 self.policy[state] = best_action
                 changes += 1
         
-        print(f"\n✓ Improved {changes}/{len(sampled_states)} sampled states")
+        print(f"\n Improved {changes}/{len(sampled_states)} sampled states")
         print("─"*70)
         
         return changes > 0
@@ -277,7 +277,7 @@ class MultiEchelonPolicyIteration:
             self.iteration_count = iteration + 1
             
             if not policy_changed and iteration > 0:
-                print(f"\n✨ Policy converged!")
+                print(f"\n Policy converged!")
                 break
         
         total_time = time.time() - start_time
@@ -362,7 +362,7 @@ if __name__ == "__main__":
     solver = MultiEchelonPolicyIteration(mdp, n_demand_samples=10)
     
     # Step 3: Run Policy Iteration
-    print("\n🔧 Step 3: Running Policy Iteration...")
+    print("\n Step 3: Running Policy Iteration...")
     print(" This will take 5-10 minutes...")
     print("   (Finding optimal strategy for entire network)")
     
