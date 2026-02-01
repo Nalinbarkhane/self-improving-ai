@@ -119,18 +119,18 @@ class SimpleInventoryMDP:
         print("SIMULATING ONE PERIOD")
         print("="*60)
         
-        print(f"\n📦 Starting inventory: {inventory} units")
-        print(f"📥 Order placed: {order} units")
-        print(f"📊 Demand state: {demand_state}")
+        print(f"\n Starting inventory: {inventory} units")
+        print(f" Order placed: {order} units")
+        print(f" Demand state: {demand_state}")
         
         # Generate random demand
         demand = self.sample_demand(demand_state)
-        print(f"👥 Customer demand: {demand} customers")
+        print(f" Customer demand: {demand} customers")
         
         # Calculate reward
         reward, details = self.compute_reward(inventory, order, demand)
         
-        print(f"\n💰 Financial Breakdown:")
+        print(f"\n Financial Breakdown:")
         print(f"   Revenue: ${details['revenue']:>8.2f} (sold {details['sales']} units)")
         print(f"   Ordering: ${-details['ordering_cost']:>7.2f}")
         print(f"   Holding: ${-details['holding_cost']:>8.2f}")
@@ -140,7 +140,7 @@ class SimpleInventoryMDP:
         
         # Calculate next inventory
         next_inv = self.get_next_inventory(inventory, order, demand)
-        print(f"\n📦 Next period inventory: {next_inv} units")
+        print(f"\n Next period inventory: {next_inv} units")
         
         return reward, next_inv
     
@@ -201,7 +201,7 @@ if __name__ == "__main__":
     # Run the example
     mdp.run_example()
     
-    print("\n✅ Example complete!")
+    print("\n Example complete!")
     print("\nKey Takeaways:")
     print("1. States = How much inventory you have")
     print("2. Actions = How much to order")
