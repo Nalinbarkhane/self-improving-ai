@@ -20,15 +20,15 @@ class SimpleInventoryMDP:
         
         # STATES: Possible inventory levels
         self.inventory_levels = [0, 10, 20, 30, 40, 50]
-        print(f"\n✓ States (inventory levels): {self.inventory_levels}")
+        print(f"\n States (inventory levels): {self.inventory_levels}")
         
         # ACTIONS: How much to order
         self.order_quantities = [0, 10, 20, 30]
-        print(f"✓ Actions (order quantities): {self.order_quantities}")
+        print(f" Actions (order quantities): {self.order_quantities}")
         
         # DEMAND STATES: Customer demand patterns
         self.demand_states = ['Low', 'Medium', 'High']
-        print(f"✓ Demand states: {self.demand_states}")
+        print(f" Demand states: {self.demand_states}")
         
         # COSTS AND REVENUES
         self.revenue_per_unit = 100    # Sell for $100
@@ -36,17 +36,17 @@ class SimpleInventoryMDP:
         self.holding_cost = 3          # Storage costs $3/unit/day
         self.stockout_penalty = 50     # Lose $50 per lost sale
         
-        print(f"\n✓ Revenue per unit: ${self.revenue_per_unit}")
-        print(f"✓ Ordering cost per unit: ${self.cost_per_unit}")
-        print(f"✓ Holding cost per unit: ${self.holding_cost}")
-        print(f"✓ Stockout penalty: ${self.stockout_penalty}")
+        print(f"\n Revenue per unit: ${self.revenue_per_unit}")
+        print(f" Ordering cost per unit: ${self.cost_per_unit}")
+        print(f" Holding cost per unit: ${self.holding_cost}")
+        print(f" Stockout penalty: ${self.stockout_penalty}")
         
         # DISCOUNT FACTOR
         self.gamma = 0.95
-        print(f"\n✓ Discount factor (gamma): {self.gamma}")
+        print(f"\n Discount factor (gamma): {self.gamma}")
         
         print("\n" + "="*60)
-        print("✓ MDP CREATED SUCCESSFULLY!")
+        print(" MDP CREATED SUCCESSFULLY!")
         print("="*60 + "\n")
     
     def sample_demand(self, demand_state):
