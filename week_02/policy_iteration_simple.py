@@ -322,7 +322,7 @@ if __name__ == "__main__":
     total, avg = solver.simulate_policy(num_periods=50)
     
     print("\n" + "="*70)
-    print("✅ POLICY ITERATION COMPLETE!")
+    print(" POLICY ITERATION COMPLETE!")
     print("="*70)
     print(f"\nYou now have the OPTIMAL ordering strategy!")
     print(f"Average profit per period: ${avg:.2f}")
