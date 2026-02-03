@@ -47,7 +47,7 @@ class MultiEchelonPolicyIteration:
         Initialize with a simple base-stock policy
         Order/transfer to keep inventory at reasonable levels
         """
-        print("\n📋 Initializing policy...")
+        print("\n Initializing policy...")
         state_count = 0
         
         # We'll use a simplified initialization - not enumerate all states
@@ -125,11 +125,11 @@ class MultiEchelonPolicyIteration:
                 print(f"  Iteration {iteration + 1}/{num_iterations}: max change = ${max_change:.2f}")
             
             if max_change < 10.0:
-                print(f"\n✓ Converged in {iteration + 1} iterations!")
+                print(f"\n Converged in {iteration + 1} iterations!")
                 break
         
         avg_value = np.mean(list(self.V.values())) if self.V else 0
-        print(f"✓ Average state value: ${avg_value:.2f}")
+        print(f" Average state value: ${avg_value:.2f}")
         print("─"*70)
     
     def _sample_important_states(self, sample_size):
@@ -372,7 +372,7 @@ if __name__ == "__main__":
     )
     
     # Step 4: Simulate
-    print("\n🔧 Step 4: Testing optimal policy...")
+    print("\n Step 4: Testing optimal policy...")
     total, avg = solver.simulate_policy(num_periods=100)
     
     # Final summary
