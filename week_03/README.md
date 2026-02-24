@@ -149,3 +149,31 @@ Results from our replication compared to the paper (5 games, 3 runs each):
 - `jericho` — Text-based game environment
 - `openai` — LLM API client
 - `sqlite3` — Database (Python built-in)
+
+
+## Running MC-DML (Proposed Approach)
+```bash
+# Quick test (5 simulations per action)
+python mc_dml_agent.py pentari 1 5
+
+# Full run matching paper parameters (50 sims - slow, many API calls)
+python mc_dml_agent.py pentari 1 50
+
+# Run on other games
+python mc_dml_agent.py detective 1 5
+python mc_dml_agent.py balances 1 5
+```
+
+Arguments: `python mc_dml_agent.py <game_name> <num_runs> <sims_per_action>`
+
+## MC-DML Results
+
+| Game | LLM Agent | Reflection | MC-DML (Ours) | MC-DML (Paper) |
+|-----------|-----------|------------|---------------|----------------|
+| Pentari | 5.0 | 16.7 | **30** | 70 |
+| Detective | 60.0 | 70.0 | **310** | 347 |
+| Balances | 8.3 | 10.0 | **10** | 10 |
+| Library | 1.7 | 3.7 | — | 21 |
+| Temple | 7.0 | 8.0 | — | 8 |
+
+MC-DML was run with 5 simulations per action (paper uses 50) due to API cost constraints. Library and Temple were not run due to API quota limitations.
