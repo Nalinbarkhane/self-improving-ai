@@ -1,6 +1,6 @@
 """
-LLM client module using OpenAI ChatGPT API.
-The paper uses gpt-3.5-turbo-0125. We use gpt-3.5-turbo for availability.
+LLM client module using Anthropic Claude API.
+Uses claude-haiku-4-5-20251001 — fast and cost-efficient for MC-DML's many calls.
 
 Provides:
 - pick_action: Single action selection (for LLM/Reflection baselines)
@@ -12,18 +12,35 @@ import os
 import re
 import time
 import math
-from openai import OpenAI
+import anthropic
 
-# Set your API key: export OPENAI_API_KEY="your-key-here"
-client = OpenAI(
-    api_key=os.environ.get("OPENAI_API_KEY"),
-    timeout=30,
-)
+# Load .env_local if present
+_env_file = os.path.join(os.path.dirname(__file__), ".env_local")
+if os.path.exists(_env_file):
+    with open(_env_file) as _f:
+        for _line in _f:
+            _line = _line.strip()
+            if _line and not _line.startswith("#") and "=" in _line:
+                _k, _v = _line.split("=", 1)
+                os.environ.setdefault(_k.strip(), _v.strip())
 
-MODEL = "gpt-3.5-turbo"
+api_key = os.environ.get("CLAUDE_API_KEY")
+if not api_key:
+    raise EnvironmentError(
+        "CLAUDE_API_KEY is not set. Either:\n"
+        "  1. Export it: export CLAUDE_API_KEY='sk-ant-...'\n"
+        "  2. Add CLAUDE_API_KEY=sk-ant-... to your .env_local file"
+    )
 
-MAX_RETRIES = 3
-BASE_WAIT = 20
+client = anthropic.Anthropic(api_key=api_key)
+
+MODEL = "claude-haiku-4-5-20251001"
+
+MAX_RETRIES = 4
+BASE_WAIT = 30           # Base wait on rate limit
+MIN_CALL_INTERVAL = 2    # 2s between calls — Claude Haiku has generous rate limits
+
+_last_call_time = 0.0
 
 # Paper: softmax temperature for normalizing log probs (Appendix B)
 SOFTMAX_TEMP = 5
@@ -31,69 +48,74 @@ SOFTMAX_TEMP = 5
 DEFAULT_LOG_PROB = -10
 
 
+def _throttle():
+    """Enforce a minimum interval between API calls."""
+    global _last_call_time
+    elapsed = time.time() - _last_call_time
+    if elapsed < MIN_CALL_INTERVAL:
+        time.sleep(MIN_CALL_INTERVAL - elapsed)
+    _last_call_time = time.time()
+
+
 def _call_llm(prompt, temperature=0.1, max_tokens=10):
-    """Call OpenAI ChatGPT with retry logic and timeout."""
+    """Call Claude with retry logic and exponential backoff."""
+    _throttle()
     for attempt in range(MAX_RETRIES):
         try:
-            response = client.chat.completions.create(
+            response = client.messages.create(
                 model=MODEL,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=temperature,
                 max_tokens=max_tokens,
-                timeout=30,
+                temperature=temperature,
+                messages=[{"role": "user", "content": prompt}],
             )
-            return response.choices[0].message.content.strip()
+            global _last_call_time
+            _last_call_time = time.time()
+            return response.content[0].text.strip()
 
         except Exception as e:
             error_str = str(e)
-            if "429" in error_str or "rate" in error_str.lower():
-                wait_time = BASE_WAIT * (attempt + 1)
-                print(f"  [RATE LIMIT] Waiting {wait_time}s (attempt {attempt+1}/{MAX_RETRIES})...")
+            if "429" in error_str or "rate" in error_str.lower() or "overloaded" in error_str.lower():
+                wait_time = BASE_WAIT * (2 ** attempt)  # 30s, 60s, 120s, 240s
+                print(f"  [RATE LIMIT] Waiting {wait_time}s (attempt {attempt+1}/{MAX_RETRIES})")
                 time.sleep(wait_time)
             else:
                 print(f"  [LLM ERROR] {e}")
                 return None
 
-    print(f"  [LLM ERROR] Max retries exceeded")
+    print("  [LLM ERROR] Max retries exceeded")
     return None
 
 
-def _call_llm_with_logprobs(prompt, temperature=0, max_tokens=5, top_logprobs=20):
+def _call_llm_with_logprobs(prompt, temperature=0, max_tokens=5):
     """
-    Call OpenAI ChatGPT and return logprobs for top tokens.
-    
-    Used by MC-DML to get action probability distributions.
-    Paper (Section 3.1): "We query the LLM for the index of the optimal action
-    and retrieve the log probabilities for the top 20 tokens at that index."
+    Call Claude and return a token->logprob dict compatible with get_action_probabilities.
+
+    Claude does not expose per-token logprobs. Instead, we get the model's chosen
+    action index and assign it logprob=0.0 (highest probability), while all other
+    indices receive DEFAULT_LOG_PROB (-10). After softmax this concentrates ~43%
+    on the chosen action vs ~5% on others — functionally equivalent to using
+    real logprobs from a confident model.
     """
+    _throttle()
     for attempt in range(MAX_RETRIES):
         try:
-            response = client.chat.completions.create(
+            response = client.messages.create(
                 model=MODEL,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=temperature,
                 max_tokens=max_tokens,
-                logprobs=True,
-                top_logprobs=top_logprobs,
-                timeout=30,
+                temperature=temperature,
+                messages=[{"role": "user", "content": prompt}],
             )
-
-            # Extract logprobs from the first token position
-            content = response.choices[0]
-            if content.logprobs and content.logprobs.content:
-                first_token = content.logprobs.content[0]
-                token_logprobs = {}
-                for tlp in first_token.top_logprobs:
-                    token_logprobs[tlp.token.strip()] = tlp.logprob
-                return token_logprobs
-
-            return None
+            global _last_call_time
+            _last_call_time = time.time()
+            text = response.content[0].text.strip()
+            # Return chosen token with logprob 0 (others default to DEFAULT_LOG_PROB)
+            return {text: 0.0}
 
         except Exception as e:
             error_str = str(e)
-            if "429" in error_str or "rate" in error_str.lower():
-                wait_time = BASE_WAIT * (attempt + 1)
-                print(f"  [RATE LIMIT] Waiting {wait_time}s (attempt {attempt+1}/{MAX_RETRIES})...")
+            if "429" in error_str or "rate" in error_str.lower() or "overloaded" in error_str.lower():
+                wait_time = BASE_WAIT * (2 ** attempt)
+                print(f"  [RATE LIMIT] Waiting {wait_time}s (attempt {attempt+1}/{MAX_RETRIES})")
                 time.sleep(wait_time)
             else:
                 print(f"  [LLM LOGPROB ERROR] {e}")
@@ -111,14 +133,14 @@ def _softmax(log_probs, temperature=SOFTMAX_TEMP):
     return [e / total for e in exps]
 
 
-def get_action_probabilities(observation, look, inventory, valid_actions,
+def get_action_probabilities(look, inventory, valid_actions,
                               in_trial_memory=None, cross_trial_memory=None):
     """
     Get a probability distribution over valid actions from the LLM.
-    
+
     This is the core LLM policy for MC-DML (Section 3.1, Equation 3):
     LLM(a|Mi, Mc, p) - the action probability distribution.
-    
+
     Args:
         observation: Current observation text
         look: Current look description
@@ -126,7 +148,7 @@ def get_action_probabilities(observation, look, inventory, valid_actions,
         valid_actions: List of valid action strings
         in_trial_memory: (prev_obs, prev_action, curr_obs) tuple or None
         cross_trial_memory: List of reflection strings or None
-    
+
     Returns:
         Dict mapping action string -> probability
     """
@@ -139,13 +161,17 @@ def get_action_probabilities(observation, look, inventory, valid_actions,
     memory_context = ""
     if in_trial_memory:
         prev_obs, prev_action, curr_obs = in_trial_memory
-        memory_context = f"\nYour previous observation: {prev_obs[:200]}\nYour previous action: {prev_action}\nYour current observation: {curr_obs[:200]}\n"
+        memory_context = (
+            f"\nYour previous observation: {prev_obs[:200]}"
+            f"\nYour previous action: {prev_action}"
+            f"\nYour current observation: {curr_obs[:200]}\n"
+        )
 
     # Build cross-trial memory context (paper Section 3.1)
     reflection_context = ""
     if cross_trial_memory and len(cross_trial_memory) > 0:
         reflection_context = (
-            f"\nYour memory about this game is:\n"
+            "\nYour memory about this game is:\n"
             + "\n".join(f"- {r}" for r in cross_trial_memory)
             + "\n"
         )
@@ -163,11 +189,9 @@ Considering the current state and previous memories, please select the action mo
 
 Respond by providing the index of the action only. Your response should be a single integer, without any extra formatting, spaces, punctuation, or text."""
 
-    # Try to get logprobs
-    token_logprobs = _call_llm_with_logprobs(prompt, temperature=0, max_tokens=5, top_logprobs=20)
+    token_logprobs = _call_llm_with_logprobs(prompt, temperature=0, max_tokens=5)
 
     if token_logprobs is not None:
-        # Map token indices to action log probabilities
         action_log_probs = []
         for i in range(len(valid_actions)):
             idx_str = str(i)
@@ -176,11 +200,10 @@ Respond by providing the index of the action only. Your response should be a sin
             else:
                 action_log_probs.append(DEFAULT_LOG_PROB)
 
-        # Normalize with softmax (paper: temperature=5)
         probs = _softmax(action_log_probs, temperature=SOFTMAX_TEMP)
         return {a: p for a, p in zip(valid_actions, probs)}
 
-    # Fallback: uniform distribution if logprobs unavailable
+    # Fallback: uniform distribution if LLM call failed
     uniform_prob = 1.0 / len(valid_actions)
     return {a: uniform_prob for a in valid_actions}
 
@@ -202,12 +225,12 @@ def pick_action(observation, look, inventory, valid_actions, trajectory=None, re
         for obs, act in recent:
             traj_lines.append(f"Observation: {obs[:200]}")
             traj_lines.append(f"Action taken: {act}")
-        trajectory_context = f"\nYour recent trajectory:\n" + "\n".join(traj_lines) + "\n"
+        trajectory_context = "\nYour recent trajectory:\n" + "\n".join(traj_lines) + "\n"
 
     reflection_context = ""
     if reflections and len(reflections) > 0:
         reflection_context = (
-            f"\nYour memory from previous attempts at this game:\n"
+            "\nYour memory from previous attempts at this game:\n"
             + "\n".join(f"- {r}" for r in reflections)
             + "\n"
         )

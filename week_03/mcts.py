@@ -124,7 +124,6 @@ class MCTS:
 
         # Get LLM prior for root node
         root.action_priors = get_action_probabilities(
-            observation=root_obs,
             look=root_look,
             inventory=root_inv,
             valid_actions=valid_actions,
@@ -162,6 +161,17 @@ class MCTS:
         # Select action with highest Q-value (Algorithm 1, line 7)
         best_action = max(root.action_q_values, key=root.action_q_values.get)
 
+        # Generate reflection if we found failed paths and haven't hit max
+        if len(self.cross_trial_memory) < self.max_reflections:
+            # Check if any child led to game failure
+            for action, child in root.children.items():
+                if child.is_game_fail and len(self.cross_trial_memory) < self.max_reflections:
+                    trajectory_text = self._build_trajectory_text(child)
+                    if trajectory_text:
+                        reflection = generate_reflection(trajectory_text)
+                        self.cross_trial_memory.append(reflection)
+                        break  # One reflection per search is enough
+
         if verbose:
             print(f"    [MCTS] Search complete. Best action: '{best_action}' "
                   f"Q={root.action_q_values[best_action]:.2f}")
@@ -186,11 +196,6 @@ class MCTS:
         """
         # Terminal: game failure (Algorithm 1, lines 10-13)
         if node.is_game_fail or node.is_terminal:
-            if node.is_game_fail:
-                trajectory_text = self._build_trajectory_text(node)
-                if trajectory_text and len(self.cross_trial_memory) < self.max_reflections:
-                    reflection = generate_reflection(trajectory_text)
-                    self.cross_trial_memory.append(reflection)
             return 0
 
         # Terminal: reached planning horizon (Algorithm 1, lines 15-16)
@@ -295,7 +300,7 @@ class MCTS:
         return best_action, is_rollout
 
     def _expand_node(self, node):
-        """Expand a node by getting valid actions and LLM priors."""
+        """Expand a node by getting valid actions. Uses uniform priors for non-root nodes to save API calls."""
         self.env.set_state(node.state)
         valid_actions = self.env.get_valid_actions()
 
@@ -305,24 +310,10 @@ class MCTS:
 
         node.valid_actions = valid_actions
 
-        # Build in-trial memory: (prev_obs, prev_action, curr_obs)
-        in_trial_mem = None
-        if node.parent and node.action:
-            in_trial_mem = (
-                node.parent.observation[:200],
-                node.action,
-                node.observation[:200],
-            )
-
-        # Get LLM action probabilities with both memory types
-        node.action_priors = get_action_probabilities(
-            observation=node.observation,
-            look=node.look,
-            inventory=node.inventory,
-            valid_actions=valid_actions,
-            in_trial_memory=in_trial_mem,
-            cross_trial_memory=self.cross_trial_memory if self.cross_trial_memory else None,
-        )
+        # Use uniform priors for child nodes (LLM is only called for root node)
+        # This drastically reduces API calls while keeping LLM guidance at the root
+        uniform_prob = 1.0 / len(valid_actions)
+        node.action_priors = {a: uniform_prob for a in valid_actions}
 
         # Initialize action stats
         for a in valid_actions:
@@ -334,13 +325,9 @@ class MCTS:
         Random rollout from a state (Algorithm 1: ROLLOUT, lines 42-55).
         
         Uses uniform random policy to estimate future reward.
+        No LLM calls during rollout to save API budget.
         """
         if done:
-            # Game failed during rollout - generate reflection
-            trajectory_text = f"Game ended with observation: {obs[:300]}"
-            if len(self.cross_trial_memory) < self.max_reflections:
-                reflection = generate_reflection(trajectory_text)
-                self.cross_trial_memory.append(reflection)
             return 0
 
         if depth >= horizon:
