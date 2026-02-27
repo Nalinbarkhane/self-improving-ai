@@ -19,6 +19,7 @@ from game_env import GameEnv
 from llm_client import pick_action
 from db import (get_rom_path, create_episode, log_step,
                 finish_episode)
+from logger import start_log, stop_log
 
 # If a single LLM call takes longer than this, flag it
 STEP_TIMEOUT_WARNING = 30  # seconds
@@ -28,6 +29,8 @@ def run_llm_agent(game_name, run_id=1, max_steps=500, verbose=True):
     """
     Run the LLM Agent baseline on a single game.
     """
+    log_path = start_log(game_name, "llm_agent", run_id)
+
     rom_path = get_rom_path(game_name)
     env = GameEnv(rom_path)
     episode_id = create_episode(game_name, "llm_agent", run_id)
@@ -137,6 +140,8 @@ def run_llm_agent(game_name, run_id=1, max_steps=500, verbose=True):
         print(f"  Result: {final_score}/{max_score} in {step+1} steps ({total_time:.0f}s)")
 
     env.close()
+    print(f"  Log saved: {log_path}")
+    stop_log()
     return final_score
 
 

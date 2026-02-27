@@ -17,6 +17,7 @@ from game_env import GameEnv
 from llm_client import pick_action, generate_reflection
 from db import (get_rom_path, create_episode, log_step,
                 finish_episode, save_reflection, get_reflections)
+from logger import start_log, stop_log
 
 
 def build_trajectory_text(trajectory, max_entries=30):
@@ -152,6 +153,8 @@ def run_reflection_agent(game_name, run_id=1, num_rounds=4, max_steps=500, verbo
     Returns:
         best_score: Best score achieved across all rounds
     """
+    log_path = start_log(game_name, "reflection_agent", run_id)
+
     if verbose:
         print(f"\n{'='*60}")
         print(f"Reflection Agent | Game: {game_name} | Run: {run_id}")
@@ -190,6 +193,8 @@ def run_reflection_agent(game_name, run_id=1, num_rounds=4, max_steps=500, verbo
     if verbose:
         print(f"\nBest score across {num_rounds} rounds: {best_score}")
 
+    print(f"  Log saved: {log_path}")
+    stop_log()
     return best_score
 
 

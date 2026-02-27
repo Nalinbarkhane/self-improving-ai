@@ -1,0 +1,10 @@
+============================================================
+Log file : /Users/nalin/Documents/Assignments/Self_Improving_AI/week_03/logs/2026-02-26_21-26-35_test_game_llm_agent_run1.log
+Game     : test_game
+Agent    : llm_agent
+Run      : 1
+Started  : 2026-02-26 21:26:35
+============================================================
+This line goes to both terminal and log file
+
+Log closed: 2026-02-26 21:26:35

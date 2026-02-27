@@ -14,6 +14,7 @@ import time
 from game_env import GameEnv
 from mcts import MCTS
 from db import (get_rom_path, create_episode, log_step, finish_episode)
+from logger import start_log, stop_log
 
 
 # Per-game Cpuct values (paper Appendix B)
@@ -62,6 +63,8 @@ def run_mc_dml(game_name, run_id=1, max_steps=200, sim_multiplier=50, verbose=Tr
     Returns:
         final_score: Score achieved
     """
+    log_path = start_log(game_name, "mc_dml", run_id)
+
     rom_path = get_rom_path(game_name)
     env = GameEnv(rom_path)
     cpuct = GAME_CPUCT.get(game_name, 50)
@@ -165,6 +168,8 @@ def run_mc_dml(game_name, run_id=1, max_steps=200, sim_multiplier=50, verbose=Tr
             print(f"    [{i+1}] {ref[:100]}")
 
     env.close()
+    print(f"  Log saved: {log_path}")
+    stop_log()
     return final_score
 
 
