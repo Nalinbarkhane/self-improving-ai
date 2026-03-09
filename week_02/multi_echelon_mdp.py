@@ -22,13 +22,13 @@ class MultiEchelonMDP:
         
         self.costs = {
             'revenue_per_unit': 100,
-            'order_fixed': 100,           # Much lower fixed cost
-            'order_variable': 15,          # Lower variable cost
-            'holding_central': 0.3,        # Very low holding
-            'holding_dc': 0.5,             # Very low holding
-            'holding_local': 1,            # Low holding
-            'transfer_central_to_dc': 2,   # Cheap transfers
-            'transfer_dc_to_local': 3,     # Cheap transfers
+            'order_fixed': 500,
+            'order_variable': 30,
+            'holding_central': 1,
+            'holding_dc': 2,
+            'holding_local': 3,
+            'transfer_central_to_dc': 5,
+            'transfer_dc_to_local': 8,
             'stockout_penalty': 50
         }
         
@@ -108,27 +108,31 @@ class MultiEchelonMDP:
         i_central, i_dc1, i_dc2, i_l1, i_l2, i_l3, i_l4, _ = state
         order, t_dc1, t_dc2, t_l1, t_l2, t_l3, t_l4 = action
         
+        # Effective local inventories after transfers arrive (before demand)
+        effective_locals = [
+            i_l1 + t_l1, i_l2 + t_l2, i_l3 + t_l3, i_l4 + t_l4
+        ]
         local_inventories = [i_l1, i_l2, i_l3, i_l4]
-        
+
         revenue = 0
         stockout_cost = 0
-        
+
         for i in range(self.n_local):
             demand = demands[i]
-            inventory = local_inventories[i]
-            sales = min(demand, inventory)
+            inv = effective_locals[i]
+            sales = min(demand, inv)
             revenue += self.costs['revenue_per_unit'] * sales
-            unmet_demand = max(0, demand - inventory)
+            unmet_demand = max(0, demand - inv)
             stockout_cost += self.costs['stockout_penalty'] * unmet_demand
-        
+
         ordering_cost = 0
         if order > 0:
             ordering_cost = self.costs['order_fixed'] + self.costs['order_variable'] * order
-        
+
         holding_cost = (self.costs['holding_central'] * i_central +
                        self.costs['holding_dc'] * (i_dc1 + i_dc2) +
                        self.costs['holding_local'] * sum(local_inventories))
-        
+
         transfer_cost = (self.costs['transfer_central_to_dc'] * (t_dc1 + t_dc2) +
                         self.costs['transfer_dc_to_local'] * (t_l1 + t_l2 + t_l3 + t_l4))
         

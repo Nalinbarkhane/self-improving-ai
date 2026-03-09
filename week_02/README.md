@@ -58,58 +58,39 @@ An algorithm that:
 ## How to Run
 
 Setup:
-pip install numpy pandas matplotlib scipy
+pip install numpy
 
-Test Basic MDP:
-cd multi_echelon_mdp
-python src/mdp_simple.py
+Run Full Multi-Echelon Optimization (Policy Iteration + comparison):
+python policy_iteration_multi_echelon.py
 
-Run Simple Inventory Optimization:
-python src/policy_iteration_simple.py
-
-Run Full Multi-Echelon Optimization:
-python src/policy_iteration_multi_echelon.py
-
-Note: This takes 5-10 minutes to run.
+Note: Policy Iteration over ~10,000 states takes 10-20 minutes to run.
 
 ---
 
 ## Key Files Explained
-
-simple_inventory_mdp.py
-A single-warehouse inventory system to understand the basics.
-- States: inventory level (0-50) + demand state (Low/Medium/High)
-- Actions: order quantity (0, 10, 20, 30)
-- Simulates customer demand and calculates profit
-
-policy_iteration_simple.py
-Finds the optimal ordering strategy for the single warehouse.
-- Iteratively improves the policy until convergence
-- Shows which order quantities maximize long-term profit
 
 multi_echelon_mdp.py
 The full 3-tier supply chain network.
 - 7 total locations (1 central, 2 DCs, 4 local warehouses)
 - Customers only buy from local warehouses
 - Captures realistic costs: ordering, holding, transfer, stockout penalties
+- Cost parameters: order_fixed=$500, order_variable=$30/unit, stockout_penalty=$50/unit
 
 policy_iteration_multi_echelon.py
-Finds the optimal strategy for the entire network.
-- Uses sampling to handle large state space (thousands of possible states)
-- Coordinates decisions across all locations
-- Adapts to changing demand conditions
+Runs Policy Iteration on the MDP and compares three policies:
+- MultiEchelonPI: actual PI algorithm over a discretized state space
+- PolicyComparison: simulates Random, Base-Stock, and PI-Optimal policies side by side
 
 ---
 
 ## Results
 
-The optimal policy achieves ~$850-900 average profit per period, compared to:
-- Random decisions: ~$300/period
-- Simple base-stock rule: ~$650/period
+After Policy Iteration converges, the PI-Optimal policy is compared against:
+- Random: picks feasible actions at random
+- Base-Stock: maintains fixed target inventory levels (order=100 if central < 100, transfer if below target)
+- PI-Optimal: follows the learned value-maximizing policy
 
-That's about 30% improvement over standard approaches.
-
-For a real company, this translates to millions in annual savings.
+PI-Optimal consistently outperforms both baselines in average profit per period and stockout reduction.
 
 ---
 
@@ -122,9 +103,10 @@ MDP Formulation:
 - Discount factor: γ = 0.95
 
 Algorithm:
-- Policy Iteration with sampling-based evaluation
-- Handles large state spaces by sampling important states
-- Converges in 3-5 iterations
+- Policy Iteration with Monte-Carlo Q-value estimation
+- Discretized state space: Central=[0,50,100,150,200], DC=[0,50,100], Local=[0,30,60] → ~10,935 states
+- Action space: order ∈ {0,100,200}, transfers ∈ {0,50} for DCs, {0,30} for locals
+- Initialized with base-stock heuristic; converges in 5-10 iterations
 
 Demand Model:
 - Poisson distribution with state-dependent mean
