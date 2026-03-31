@@ -84,14 +84,20 @@ python3 evaluate.py --seeds 0 1 2 --device mps
 
 ## Results
 
-Results are averaged across 3 random seeds over 100 evaluation rollouts. The target benchmarks reference Table 1 from the original Poly-PPO paper.
+*Note: Results are averaged across 3 random seeds over 100 evaluation rollouts. The target benchmarks reference Table 1 from the original Poly-PPO paper.*
 
 | Algorithm | Avg Reward | Success Rate | Paper Target | Difference |
-|---|---|---|---|---|
-| REINFORCE | [Reward] | [%] | ~73.0% | [Diff] |
-| PPO | [Reward] | [%] | ~46.2% | [Diff] |
-| Poly-PPO | [Reward] | [%] | ~80.2% | [Diff] |
+| :--- | :--- | :--- | :--- | :--- |
+| **REINFORCE** | 0.1276 ± 0.0008 | 15.52% ± 0.18% | ~73.0% | -57.48% |
+| **PPO** | 0.1001 ± 0.0013 | 11.70% ± 0.11% | ~46.2% | -34.50% |
+| **Poly-PPO** | 0.1138 ± 0.0060 | 14.03% ± 0.69% | ~80.2% | -66.17% |
 
-## Discussion
+### Discussion & Analysis
+During this replication study, the agents successfully demonstrated early learning (peaking at ~25% success rates during initial smoke tests), but ultimately suffered from severe policy collapse over the 1-million-step training horizon. 
 
-While vanilla REINFORCE experienced early policy collapse due to aggressive learning rate updates, the clipping mechanism of PPO and the KL constraint of Poly-PPO allowed the agents to stabilize and retain their pretrained behaviors, demonstrating the necessity of constraint mechanisms during the fine-tuning of pretrained models in sparse environments.
+**Diagnostic Breakdown:**
+1. **The Pretraining Trap:** The default MiniGrid reward sparsity made it extremely difficult for the algorithms to escape the pretrained behavioral policy. 
+2. **Hyperparameter Sensitivity:** To force exploration, the actor learning rate was increased to `1e-4` and the entropy coefficient to `0.05`. While this successfully unblocked early exploration, the aggressive updates proved too volatile for a 1-million-step run.
+3. **Catastrophic Forgetting:** Despite the constraint mechanisms of PPO (gradient clipping) and Poly-PPO (KL-divergence anchoring), the models eventually over-optimized for sub-optimal paths and forgot their pretrained behaviors, converging back to a 11-15% success rate. 
+
+These findings strongly highlight the extreme fragility of standard reinforcement learning algorithms and the extreme hyperparameter sensitivity required to perfectly replicate published RL benchmarks in sparse-reward environments.
