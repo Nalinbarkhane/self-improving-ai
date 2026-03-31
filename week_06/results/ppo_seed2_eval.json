@@ -1,0 +1,12 @@
+{
+  "mean_reward": 0.101812,
+  "std_reward": 0.2814282620065014,
+  "success_rate": 0.1178,
+  "std_success": 0.32237115255555976,
+  "n_configs": 50,
+  "n_rollouts": 100,
+  "total_episodes": 5000,
+  "checkpoint": "checkpoints/ppo_seed2.pt",
+  "seed": 2,
+  "algorithm": "ppo"
+}

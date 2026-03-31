@@ -1,0 +1,35 @@
+{
+  "reinforce": {
+    "mean_reward": 0.127613,
+    "std_reward": 0.0007920218852195089,
+    "success_rate": 0.1552,
+    "std_success": 0.001818424226264776,
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "ppo": {
+    "mean_reward": 0.100076,
+    "std_reward": 0.0012880879887129824,
+    "success_rate": 0.117,
+    "std_success": 0.0011313708498984758,
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  },
+  "poly_ppo": {
+    "mean_reward": 0.113782,
+    "std_reward": 0.006041787870048634,
+    "success_rate": 0.14026666666666665,
+    "std_success": 0.00689991948423233,
+    "seeds": [
+      0,
+      1,
+      2
+    ]
+  }
+}

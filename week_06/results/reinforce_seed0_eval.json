@@ -1,0 +1,12 @@
+{
+  "mean_reward": 0.128579,
+  "std_reward": 0.30225692011763766,
+  "success_rate": 0.1576,
+  "std_success": 0.3643655307517439,
+  "n_configs": 50,
+  "n_rollouts": 100,
+  "total_episodes": 5000,
+  "checkpoint": "checkpoints/reinforce_seed0.pt",
+  "seed": 0,
+  "algorithm": "reinforce"
+}

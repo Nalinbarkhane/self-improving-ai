@@ -1,0 +1,12 @@
+{
+  "mean_reward": 0.12178200000000002,
+  "std_reward": 0.2959635695081406,
+  "success_rate": 0.1492,
+  "std_success": 0.3562855034940378,
+  "n_configs": 50,
+  "n_rollouts": 100,
+  "total_episodes": 5000,
+  "checkpoint": "checkpoints/poly_ppo_seed2.pt",
+  "seed": 2,
+  "algorithm": "poly_ppo"
+}
