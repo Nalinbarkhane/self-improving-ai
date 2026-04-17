@@ -1,0 +1,26 @@
+{
+  "model": "Qwen/Qwen3.5-0.8B",
+  "benchmarks": {
+    "bamboogle": {
+      "exact_match": 4.0,
+      "f1": 7.244444444444445,
+      "n_samples": 100
+    },
+    "twowiki": {
+      "exact_match": 9.0,
+      "f1": 15.941341991341993,
+      "n_samples": 100
+    },
+    "hotpotqa": {
+      "exact_match": 10.0,
+      "f1": 16.3984126984127,
+      "n_samples": 100
+    },
+    "musique": {
+      "exact_match": 0.0,
+      "f1": 7.834004884004883,
+      "n_samples": 100
+    }
+  },
+  "avg_exact_match": 5.75
+}

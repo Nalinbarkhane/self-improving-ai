@@ -1,0 +1,72 @@
+# API keys — never commit
+.env
+*.key
+*.secret
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+
+# Logs
+*.log
+logs/
+
+# Mac OS
+.DS_Store
+
+# Model checkpoints & weights (large binary files)
+*.pt
+*.pth
+*.bin
+*.safetensors
+checkpoints/
+runs/
+
+# HuggingFace cache
+.cache/
+hf_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Presentation helper files
+make_slides.py
+PRESENTATION.md
+presentation.html
+*.pptx
+
+# Duplicate / intermediate result files (keep only final runs)
+results/Qwen2.5-7B-Instruct_search_20260412_184830.json
+results/Qwen2.5-7B-Instruct_search_20260412_191041.json
+results/Qwen2.5-7B-Instruct_search_20260412_195701.json
+results/Qwen2.5-7B-Instruct_search_20260412_213225.json
+results/Qwen3.5-0.8B_bamboogle_20260412_221813.json
+results/Qwen3.5-0.8B_bamboogle_20260412_222151.json
+results/Qwen3.5-0.8B_bamboogle_20260412_222721.json
+results/Qwen3.5-27B_hotpotqa_20260413_200828.json
+results/Qwen3.5-27B_hotpotqa_20260413_204758.json
+results/Qwen3.5-27B_search_20260413_002122.json
+results/Qwen3.5-27B_search_20260413_145444.json
+results/Qwen3.5-27B_search_20260413_145623.json
+results/Qwen3.5-27B_search_20260413_145816.json
+results/Qwen3.5-27B_search_20260413_163940.json
+results/Qwen3.5-4B_search_20260412_232938.json
+results/Qwen3.5-9B_search_20260412_235018.json
+results/Qwen3.5-9B_search_20260413_144845.json
+results/Qwen3.5-2B_search_20260412_225638.json

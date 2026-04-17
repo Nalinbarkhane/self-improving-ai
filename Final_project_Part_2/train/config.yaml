@@ -1,0 +1,60 @@
+# Flow-GRPO Training Configuration
+
+model:
+  name: "Qwen/Qwen3.5-0.8B"
+  backend: "transformers"   # "transformers" or "openai_api"
+  api_base: "http://localhost:8000/v1"
+  temperature: 0.7
+  max_tokens: 512
+  thinking_mode: false      # set true for Qwen3.5 4B+
+
+training:
+  output_dir: "/runs/flow_grpo_search"
+  num_train_steps: 3000
+  queries_per_batch: 4
+  rollouts_per_query: 8
+  n_collection_rounds: 3
+
+lora:
+  r: 16
+  alpha: 64
+  dropout: 0.05
+
+optimizer:
+  learning_rate: 5.0e-6
+  warmup_ratio: 0.1
+  lr_scheduler: cosine
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+
+grpo:
+  beta: 0.001            # KL penalty
+  max_completion_length: 512
+
+logging:
+  logging_steps: 10
+  save_steps: 200
+  eval_steps: 200
+
+# Dataset sources for training
+train_datasets:
+  search:
+    - bamboogle           # ~200 train
+    - twowiki             # ~167k train
+    - hotpotqa            # ~90k train
+    combined_limit: 50000
+
+  webshop:
+    instructions_limit: 12000
+    rollouts_per_instruction: 8
+
+eval_datasets:
+  search:
+    - bamboogle           # hold out from training
+    - musique             # fully held out
+    max_samples: 200
+
+  webshop:
+    n_episodes: 500

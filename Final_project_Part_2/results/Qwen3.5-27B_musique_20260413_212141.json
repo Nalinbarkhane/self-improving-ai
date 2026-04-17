@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen3.5-27B",
+  "benchmarks": {
+    "musique": {
+      "exact_match": 20.0,
+      "f1": 30.66666666666667,
+      "n_samples": 25
+    }
+  }
+}

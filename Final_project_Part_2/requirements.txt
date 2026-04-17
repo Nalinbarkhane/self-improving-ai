@@ -1,0 +1,39 @@
+# Core ML
+torch==2.6.0
+transformers==5.4.0
+trl==1.0.0
+peft==0.18.1
+accelerate
+datasets
+tokenizers
+
+# Inference servers
+vllm>=0.8.0
+# sglang>=0.4.0   # install separately: pip install sglang[all]
+
+# OpenAI-compatible client (works with vLLM/SGLang/OpenAI)
+openai>=1.0.0
+
+# Search tools
+ddgs
+wikipedia>=1.4.0
+requests
+
+# WebShop (install from source)
+# git clone https://github.com/princeton-nlp/WebShop && cd WebShop && pip install -e .
+gym>=0.26.0
+
+# Evaluation & analysis
+numpy
+pandas
+matplotlib
+seaborn
+scikit-learn
+
+# Modal (cloud compute)
+modal
+
+# Utilities
+tqdm
+pyyaml
+python-dotenv

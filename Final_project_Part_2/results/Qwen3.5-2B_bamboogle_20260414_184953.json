@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen3.5-2B",
+  "benchmarks": {
+    "bamboogle": {
+      "exact_match": 8.0,
+      "f1": 11.104273504273504,
+      "n_samples": 25
+    }
+  }
+}

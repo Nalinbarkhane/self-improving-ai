@@ -1,0 +1,157 @@
+{
+  "mean_reward": 0.0,
+  "success_rate": 0.0,
+  "n_episodes": 30,
+  "episodes": [
+    {
+      "episode": 0,
+      "instruction": "I need a red cotton t-shirt in size medium under $20.",
+      "reward": 0.0
+    },
+    {
+      "episode": 1,
+      "instruction": "Find me a black slim fit jeans in size 32.",
+      "reward": 0.0
+    },
+    {
+      "episode": 2,
+      "instruction": "I want a white v-neck t-shirt in large made of cotton.",
+      "reward": 0.0
+    },
+    {
+      "episode": 3,
+      "instruction": "I need navy cargo pants in size small.",
+      "reward": 0.0
+    },
+    {
+      "episode": 4,
+      "instruction": "Find a blue casual t-shirt in size large under $25.",
+      "reward": 0.0
+    },
+    {
+      "episode": 5,
+      "instruction": "I need black running shoes in size 10.",
+      "reward": 0.0
+    },
+    {
+      "episode": 6,
+      "instruction": "Find me white canvas sneakers in size 8 under $40.",
+      "reward": 0.0
+    },
+    {
+      "episode": 7,
+      "instruction": "I want brown leather oxford shoes in size 9.",
+      "reward": 0.0
+    },
+    {
+      "episode": 8,
+      "instruction": "Find black athletic shoes in size 11.",
+      "reward": 0.0
+    },
+    {
+      "episode": 9,
+      "instruction": "I need red running shoes size 9 under $100.",
+      "reward": 0.0
+    },
+    {
+      "episode": 10,
+      "instruction": "I want a black wireless bluetooth headphones.",
+      "reward": 0.0
+    },
+    {
+      "episode": 11,
+      "instruction": "Find me a silver aluminum adjustable laptop stand.",
+      "reward": 0.0
+    },
+    {
+      "episode": 12,
+      "instruction": "I need a wireless ergonomic mouse compatible with Mac.",
+      "reward": 0.0
+    },
+    {
+      "episode": 13,
+      "instruction": "Find a black mechanical keyboard with bluetooth under $100.",
+      "reward": 0.0
+    },
+    {
+      "episode": 14,
+      "instruction": "I want black over-ear wireless headphones under $70.",
+      "reward": 0.0
+    },
+    {
+      "episode": 15,
+      "instruction": "I need a black 32oz stainless steel insulated water bottle.",
+      "reward": 0.0
+    },
+    {
+      "episode": 16,
+      "instruction": "Find me a red 12-inch ceramic non-stick pan.",
+      "reward": 0.0
+    },
+    {
+      "episode": 17,
+      "instruction": "I want a 12-inch black pre-seasoned cast iron skillet.",
+      "reward": 0.0
+    },
+    {
+      "episode": 18,
+      "instruction": "Find a blue glass water bottle 32oz.",
+      "reward": 0.0
+    },
+    {
+      "episode": 19,
+      "instruction": "I need a silver stainless steel water bottle under $30.",
+      "reward": 0.0
+    },
+    {
+      "episode": 20,
+      "instruction": "I need a black nylon waterproof laptop backpack.",
+      "reward": 0.0
+    },
+    {
+      "episode": 21,
+      "instruction": "Find me a brown leather messenger bag.",
+      "reward": 0.0
+    },
+    {
+      "episode": 22,
+      "instruction": "I want a navy canvas tote bag.",
+      "reward": 0.0
+    },
+    {
+      "episode": 23,
+      "instruction": "Find a gray laptop backpack under $60.",
+      "reward": 0.0
+    },
+    {
+      "episode": 24,
+      "instruction": "I need a black crossbody leather bag.",
+      "reward": 0.0
+    },
+    {
+      "episode": 25,
+      "instruction": "I want a blue ballpoint pen set with 12 pens under $15.",
+      "reward": 0.0
+    },
+    {
+      "episode": 26,
+      "instruction": "Find me a multicolor gel pen set with 10 pens.",
+      "reward": 0.0
+    },
+    {
+      "episode": 27,
+      "instruction": "I need a black A5 hardcover notebook.",
+      "reward": 0.0
+    },
+    {
+      "episode": 28,
+      "instruction": "Find a red hardcover ruled notebook.",
+      "reward": 0.0
+    },
+    {
+      "episode": 29,
+      "instruction": "I want a blue ballpoint pen set under $15.",
+      "reward": 0.0
+    }
+  ]
+}

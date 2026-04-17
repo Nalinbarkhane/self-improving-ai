@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen3.5-27B",
+  "benchmarks": {
+    "twowiki": {
+      "exact_match": 44.0,
+      "f1": 53.85714285714286,
+      "n_samples": 25
+    }
+  }
+}

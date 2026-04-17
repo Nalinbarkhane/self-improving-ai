@@ -1,0 +1,10 @@
+{
+  "model": "Qwen/Qwen3.5-27B",
+  "benchmarks": {
+    "hotpotqa": {
+      "exact_match": 52.0,
+      "f1": 66.52380952380953,
+      "n_samples": 25
+    }
+  }
+}
